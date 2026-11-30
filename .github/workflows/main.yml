@@ -1,104 +1,182 @@
-name: Costa Palma Build & Export (Windows + Android)
+
+name: Costa Palma Build (Windows)
 
 on:
   push:
-    branches: [ "main", "master" ]
-    tags: [ "v*" ]
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   export-windows:
     name: Windows Desktop (.exe)
     runs-on: ubuntu-latest
+
     steps:
-      - name: Depoyu Cek (Checkout)
+      # 1. GitHub deposunu indir
+      - name: Depoyu Cek
         uses: actions/checkout@v4
 
-      - name: Godot 4.3 Kurulumu (Export Templates Dahil)
+      # 2. Godot 4.3 kur
+      - name: Godot 4.3 Kurulumu
         uses: chickensoft-games/setup-godot@v2
         with:
           version: "4.3.0"
           use-dotnet: false
           include-templates: true
 
-      - name: Kaynaklari Ice Aktar (Headless Import)
+      # 3. Godot proje klasorunu bul
+      - name: Proje Klasorunu Bul
+        shell: bash
         run: |
+          echo "Repository inceleniyor..."
+
+          if [ -f "$GITHUB_WORKSPACE/project.godot" ]; then
+            PROJECT_DIR="$GITHUB_WORKSPACE"
+          else
+            mapfile -t PROJECT_FILES < <(
+              find "$GITHUB_WORKSPACE" \
+                -type f \
+                -name "project.godot" \
+                -not -path "*/.git/*" \
+                -not -path "*/.godot/*"
+            )
+
+            if [ "${#PROJECT_FILES[@]}" -ne 1 ]; then
+              echo "HATA: Tek bir project.godot dosyasi bulunamadi."
+              echo "Bulunan dosyalar:"
+              printf '%s\n' "${PROJECT_FILES[@]}"
+              exit 1
+            fi
+
+            PROJECT_DIR="$(dirname "${PROJECT_FILES[0]}")"
+          fi
+
+          echo "Proje klasoru: $PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+          echo "Godot surumu:"
+          godot --version
+
+      # 4. Eski onbellegi temizle ve yazma izinlerini duzelt
+      - name: Proje Dosyalarini Hazirla
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+
+          chmod -R u+rwX .
+
+          rm -rf .godot
+
+          mkdir -p .godot
           mkdir -p build/windows
-          godot --headless --import --quit || true
 
+          echo "Proje klasoru hazirlandi."
+
+      # 5. Windows Export Preset olustur
+      - name: Windows Export Preset Olustur
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+
+          if [ ! -f export_presets.cfg ]; then
+            cat > export_presets.cfg <<'EOF'
+          [preset.0]
+
+          name="Windows Desktop"
+          platform="Windows Desktop"
+          runnable=true
+          dedicated_server=false
+          custom_features=""
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_path="build/windows/CostaPalma_SonCikis.exe"
+          patches=PackedStringArray()
+          encryption_include_filters=""
+          encryption_exclude_filters=""
+          encrypt_pck=false
+          encrypt_directory=false
+
+          [preset.0.options]
+
+          binary_format/64_bits=true
+          binary_format/embed_pck=false
+          texture_format/bptc=false
+          texture_format/s3tc=true
+          texture_format/etc=false
+          texture_format/etc2=false
+          texture_format/no_bptc_fallbacks=true
+          EOF
+          fi
+
+          echo "Windows Export Preset hazir."
+
+      # 6. Godot kaynaklarini yeniden ice aktar
+      - name: Godot Kaynaklarini Ice Aktar
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+
+          godot --headless \
+            --editor \
+            --path "$PROJECT_DIR" \
+            --import \
+            --quit
+
+          echo "Kaynak ice aktarma tamamlandi."
+
+      # 7. Windows EXE olustur
       - name: Windows Release Export
-        run: godot --headless --export-release "Windows Desktop" build/windows/CostaPalma_SonCikis.exe
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
 
+          godot --headless \
+            --path "$PROJECT_DIR" \
+            --export-release \
+            "Windows Desktop" \
+            "$PROJECT_DIR/build/windows/CostaPalma_SonCikis.exe"
+
+          echo "Windows export tamamlandi."
+
+          ls -lah build/windows/
+
+      # 8. EXE ve PCK dosyalarini GitHub'a yukle
       - name: Windows Paketini Yukle (Artifact)
         uses: actions/upload-artifact@v4
         with:
           name: CostaPalma-Windows-x64
-          path: build/windows/
+          path: |
+            ${{ env.PROJECT_DIR }}/build/windows/
+          if-no-files-found: error
+          retention-days: 30
 
-  export-android:
-    name: Android (.apk)
-    runs-on: ubuntu-latest
-    steps:
-      - name: Depoyu Cek (Checkout)
-        uses: actions/checkout@v4
-
-      - name: Java 17 Kurulumu
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Android SDK Kurulumu
-        uses: android-actions/setup-android@v3
-
-      - name: Godot 4.3 Kurulumu (Export Templates Dahil)
-        uses: chickensoft-games/setup-godot@v2
-        with:
-          version: "4.3.0"
-          use-dotnet: false
-          include-templates: true
-
-      - name: Android Debug Keystore Olustur ve Godot Editor Ayarla
-        run: |
-          mkdir -p ~/.config/godot build/android
-          keytool -genkey -v -keystore ~/.config/godot/debug.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
-          printf '%s\n' \
-            '[gd_resource type="EditorSettings" format=3]' \
-            '[resource]' \
-            "export/android/android_sdk_path = \"${ANDROID_HOME}\"" \
-            "export/android/debug_keystore = \"${HOME}/.config/godot/debug.keystore\"" \
-            'export/android/debug_keystore_user = "androiddebugkey"' \
-            'export/android/debug_keystore_pass = "android"' \
-            > ~/.config/godot/editor_settings-4.3.tres
-
-      - name: Kaynaklari Ice Aktar (Headless Import)
-        run: godot --headless --import --quit || true
-
-      - name: Android Debug APK Export
-        run: godot --headless --export-debug "Android" build/android/CostaPalma_SonCikis.apk
-
-      - name: Android APK Yukle (Artifact)
-        uses: actions/upload-artifact@v4
-        with:
-          name: CostaPalma-Android-arm64
-          path: build/android/
-
+  # 9. Etiket olusturuldugunda GitHub Release yayinla
   github-release:
     name: GitHub Release Olustur
-    needs: [ export-windows, export-android ]
+    needs: export-windows
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+
     permissions:
       contents: write
+
     steps:
-      - name: Tum Artifactlari Indir
+      - name: Windows Artifact Indir
         uses: actions/download-artifact@v4
         with:
-          path: artifacts
+          name: CostaPalma-Windows-x64
+          path: release-files
 
       - name: Release Yayinla
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            artifacts/CostaPalma-Windows-x64/*
-            artifacts/CostaPalma-Android-arm64/*
+          files: release-files/*
+          generate_release_notes: true
