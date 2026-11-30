@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/resources/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+weapon_id = &"grenade_m67"
+display_name = "El Bombasi"
+weapon_type = 4
+damage = 140.0
+fire_rate_rps = 1.0
+is_automatic = false
+pellets_per_shot = 1
+effective_range = 25.0
+clip_size = 1
+max_reserve_ammo = 5
+reload_time = 0.8

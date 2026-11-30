@@ -1,0 +1,124 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="PackedScene" path="res://entities/vehicles/sedan_car.tscn" id="1_car"]
+[ext_resource type="PackedScene" path="res://entities/vehicles/moto_bike.tscn" id="2_moto"]
+[ext_resource type="PackedScene" path="res://entities/ai/enemy_mafia.tscn" id="3_em"]
+[ext_resource type="Script" path="res://world/props/mission_start_trigger.gd" id="4_mst"]
+[ext_resource type="Script" path="res://world/props/safehouse_interactable.gd" id="5_sh"]
+[ext_resource type="Script" path="res://world/props/weapon_shop_interactable.gd" id="6_ws"]
+[ext_resource type="Script" path="res://world/traffic_waypoint.gd" id="7_tw"]
+[ext_resource type="Script" path="res://world/traffic_spawner.gd" id="8_ts"]
+[ext_resource type="PackedScene" path="res://entities/ai/traffic_car.tscn" id="9_tc"]
+[ext_resource type="PackedScene" path="res://entities/ai/pedestrian.tscn" id="10_ped"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g"]
+size = Vector3(260, 2, 260)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g"]
+albedo_color = Color(0.18, 0.2, 0.23, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g"]
+material = SubResource("StandardMaterial3D_g")
+size = Vector3(260, 2, 260)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b"]
+size = Vector3(16, 12, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_b"]
+size = Vector3(16, 12, 16)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_trig"]
+radius = 2.6
+
+[node name="PlayaDorado" type="Node3D"]
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+collision_layer = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("BoxShape3D_g")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("BoxMesh_g")
+
+[node name="Building_Motel" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 6, -24)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Building_Motel"]
+shape = SubResource("BoxShape3D_b")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Building_Motel"]
+mesh = SubResource("BoxMesh_b")
+
+[node name="SedanCar" parent="." instance=ExtResource("1_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.4, -10)
+
+[node name="MotoBike" parent="." instance=ExtResource("2_moto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.4, -10)
+
+[node name="EnemyMafia" parent="." instance=ExtResource("3_em")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.2, 22)
+
+[node name="Trigger_M01" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, 3)
+script = ExtResource("4_mst")
+mission_id = &"mission_01"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Trigger_M01"]
+shape = SubResource("SphereShape3D_trig")
+
+[node name="Trigger_M02" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.5, -4)
+script = ExtResource("4_mst")
+mission_id = &"mission_02"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Trigger_M02"]
+shape = SubResource("SphereShape3D_trig")
+
+[node name="Trigger_M03" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.5, 8)
+script = ExtResource("4_mst")
+mission_id = &"mission_03"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Trigger_M03"]
+shape = SubResource("SphereShape3D_trig")
+
+[node name="Safehouse" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.5, -18)
+script = ExtResource("5_sh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Safehouse"]
+shape = SubResource("SphereShape3D_trig")
+
+[node name="WeaponShop" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.5, 42)
+script = ExtResource("6_ws")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WeaponShop"]
+shape = SubResource("SphereShape3D_trig")
+
+[node name="WP_Car_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0.2, -45)
+script = ExtResource("7_tw")
+next_waypoints = Array[TrafficWaypoint]([NodePath("../WP_Car_2")])
+
+[node name="WP_Car_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0.2, 45)
+script = ExtResource("7_tw")
+next_waypoints = Array[TrafficWaypoint]([NodePath("../WP_Car_3")])
+
+[node name="WP_Car_3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0.2, 45)
+script = ExtResource("7_tw")
+next_waypoints = Array[TrafficWaypoint]([NodePath("../WP_Car_4")])
+
+[node name="WP_Car_4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0.2, -45)
+script = ExtResource("7_tw")
+next_waypoints = Array[TrafficWaypoint]([NodePath("../WP_Car_1")])
+
+[node name="TrafficSpawner" type="Node" parent="."]
+script = ExtResource("8_ts")
+traffic_car_scene = ExtResource("9_tc")
+pedestrian_scene = ExtResource("10_ped")

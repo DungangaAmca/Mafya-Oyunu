@@ -1,0 +1,43 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://entities/ai/traffic_car_ai.gd" id="1_tca"]
+[ext_resource type="PackedScene" path="res://entities/vehicles/sedan_car.tscn" id="2_sed"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tc"]
+size = Vector3(1.85, 0.85, 4.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tc"]
+albedo_color = Color(0.75, 0.68, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tc"]
+material = SubResource("StandardMaterial3D_tc")
+size = Vector3(1.85, 0.85, 4.2)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_tc"]
+radius = 3.0
+
+[node name="TrafficCar" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 5
+script = ExtResource("1_tca")
+drivable_car_scene = ExtResource("2_sed")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_tc")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("BoxMesh_tc")
+
+[node name="FrontSensor" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -2.2)
+target_position = Vector3(0, 0, -4.8)
+collision_mask = 7
+
+[node name="InteractionArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+shape = SubResource("SphereShape3D_tc")

@@ -1,0 +1,72 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://entities/player/player_controller.gd" id="1_pc"]
+[ext_resource type="Resource" path="res://config/default_player_config.tres" id="2_cfg"]
+[ext_resource type="Script" path="res://entities/weapons/weapon_controller.gd" id="3_wc"]
+[ext_resource type="Script" path="res://entities/player/third_person_camera.gd" id="4_cam"]
+[ext_resource type="Script" path="res://entities/components/health_component.gd" id="5_hc"]
+[ext_resource type="Script" path="res://entities/player/player_respawn_handler.gd" id="6_rh"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_p"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_p"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_face"]
+size = Vector3(0.25, 0.14, 0.28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_melee"]
+size = Vector3(0.9, 0.8, 1.0)
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_pc")
+config = ExtResource("2_cfg")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_p")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="BodyMesh" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_p")
+
+[node name="FacingIndicator" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -0.3)
+mesh = SubResource("BoxMesh_face")
+
+[node name="MeleeHitbox" type="Area3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.8)
+collision_layer = 0
+collision_mask = 4
+monitoring = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VisualRoot/MeleeHitbox"]
+shape = SubResource("BoxShape3D_melee")
+
+[node name="WeaponController" type="Node3D" parent="VisualRoot"]
+script = ExtResource("3_wc")
+
+[node name="CameraRig" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+script = ExtResource("4_cam")
+config = ExtResource("2_cfg")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
+spring_length = 3.5
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
+current = true
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_hc")
+max_armor = 50.0
+
+[node name="PlayerRespawnHandler" type="Node" parent="."]
+script = ExtResource("6_rh")

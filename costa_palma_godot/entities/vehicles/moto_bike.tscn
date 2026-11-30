@@ -1,0 +1,70 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://entities/vehicles/land_vehicle.gd" id="1_lv"]
+[ext_resource type="Resource" path="res://config/vehicles/moto_config.tres" id="2_mc"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_moto"]
+size = Vector3(0.65, 0.85, 2.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_moto"]
+albedo_color = Color(0.65, 0.14, 0.16, 1)
+metallic = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_moto"]
+material = SubResource("StandardMaterial3D_moto")
+size = Vector3(0.55, 0.7, 2.0)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_int"]
+radius = 2.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mw"]
+top_radius = 0.31
+bottom_radius = 0.31
+height = 0.16
+
+[node name="MotoBike" type="RigidBody3D"]
+collision_layer = 4
+collision_mask = 7
+mass = 240.0
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, -0.25, 0)
+script = ExtResource("1_lv")
+wheel_raycasts = Array[RayCast3D]([NodePath("WheelRay_F"), NodePath("WheelRay_R")])
+wheel_meshes = Array[Node3D]([NodePath("WheelMesh_F"), NodePath("WheelMesh_R")])
+is_front_wheel = Array[bool]([true, false])
+visual_body = NodePath("BodyMesh")
+config = ExtResource("2_mc")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("BoxShape3D_moto")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("BoxMesh_moto")
+
+[node name="DriverSeat" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0.1)
+
+[node name="InteractionArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+shape = SubResource("SphereShape3D_int")
+
+[node name="WheelRay_F" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.75)
+target_position = Vector3(0, -0.48, 0)
+
+[node name="WheelRay_R" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.75)
+target_position = Vector3(0, -0.48, 0)
+
+[node name="WheelMesh_F" type="MeshInstance3D" parent="."]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0.31, -0.75)
+mesh = SubResource("CylinderMesh_mw")
+
+[node name="WheelMesh_R" type="MeshInstance3D" parent="."]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0.31, 0.75)
+mesh = SubResource("CylinderMesh_mw")

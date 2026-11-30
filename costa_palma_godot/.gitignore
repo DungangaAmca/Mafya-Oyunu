@@ -1,0 +1,7 @@
+# Godot 4.x otomatik önbellek ve derleme çıktıları
+.godot/
+build/
+*.translation
+export.cfg
+*.keystore
+*.jks

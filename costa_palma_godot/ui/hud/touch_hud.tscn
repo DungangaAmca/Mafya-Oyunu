@@ -1,0 +1,438 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/touch_hud.gd" id="1_th"]
+[ext_resource type="Script" path="res://ui/hud/safe_area_adapter.gd" id="2_sa"]
+[ext_resource type="Script" path="res://ui/hud/crosshair_reticle.gd" id="3_cr"]
+[ext_resource type="Script" path="res://ui/hud/minimap_radar.gd" id="4_mm"]
+[ext_resource type="Script" path="res://ui/dialogue/dialogue_box.gd" id="5_db"]
+[ext_resource type="Script" path="res://ui/hud/virtual_joystick.gd" id="6_vj"]
+[ext_resource type="Script" path="res://ui/hud/touch_action_button.gd" id="7_tb"]
+
+[node name="TouchHUD" type="CanvasLayer"]
+script = ExtResource("1_th")
+
+[node name="SafeMargin" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+script = ExtResource("2_sa")
+
+[node name="HUDFrame" type="Control" parent="SafeMargin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TopLeftInfo" type="VBoxContainer" parent="SafeMargin/HUDFrame"]
+layout_mode = 0
+offset_right = 320.0
+offset_bottom = 120.0
+mouse_filter = 2
+
+[node name="StatusLabel" type="Label" parent="SafeMargin/HUDFrame/TopLeftInfo"]
+layout_mode = 2
+text = "STATE: IDLE"
+
+[node name="MissionObjectiveLabel" type="Label" parent="SafeMargin/HUDFrame/TopLeftInfo"]
+layout_mode = 2
+modulate = Color(1, 0.85, 0.25, 1)
+
+[node name="PlayerHpBar" type="ProgressBar" parent="SafeMargin/HUDFrame/TopLeftInfo"]
+custom_minimum_size = Vector2(230, 14)
+layout_mode = 2
+modulate = Color(0.25, 0.9, 0.4, 1)
+value = 100.0
+show_percentage = false
+
+[node name="StaminaBar" type="ProgressBar" parent="SafeMargin/HUDFrame/TopLeftInfo"]
+custom_minimum_size = Vector2(230, 10)
+layout_mode = 2
+modulate = Color(0.95, 0.72, 0.2, 1)
+value = 100.0
+show_percentage = false
+
+[node name="VehicleHpBar" type="ProgressBar" parent="SafeMargin/HUDFrame/TopLeftInfo"]
+custom_minimum_size = Vector2(230, 12)
+layout_mode = 2
+modulate = Color(0.3, 0.75, 1, 1)
+value = 100.0
+show_percentage = false
+
+[node name="TopRightInfo" type="VBoxContainer" parent="SafeMargin/HUDFrame"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_bottom = 100.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="WantedLabel" type="Label" parent="SafeMargin/HUDFrame/TopRightInfo"]
+layout_mode = 2
+horizontal_alignment = 2
+modulate = Color(1, 0.82, 0.2, 1)
+
+[node name="ClockMoneyLabel" type="Label" parent="SafeMargin/HUDFrame/TopRightInfo"]
+layout_mode = 2
+horizontal_alignment = 2
+text = "19:30   $1250"
+
+[node name="TopRightSpeedLabel" type="Label" parent="SafeMargin/HUDFrame/TopRightInfo"]
+layout_mode = 2
+horizontal_alignment = 2
+text = "0 km/h"
+
+[node name="WeaponLabel" type="Label" parent="SafeMargin/HUDFrame"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -36.0
+grow_horizontal = 0
+grow_vertical = 0
+horizontal_alignment = 2
+text = "9mm Tabanca [12 / 84]"
+
+[node name="RegionLabel" type="Label" parent="SafeMargin/HUDFrame"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -280.0
+offset_top = -72.0
+offset_bottom = -42.0
+grow_horizontal = 0
+grow_vertical = 0
+horizontal_alignment = 2
+modulate = Color(0.4, 0.85, 1, 1)
+
+[node name="TopCenterRadioLabel" type="Label" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 14.0
+offset_right = 200.0
+offset_bottom = 40.0
+grow_horizontal = 2
+horizontal_alignment = 1
+
+[node name="ToastLabel" type="Label" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 56.0
+offset_right = 220.0
+offset_bottom = 86.0
+grow_horizontal = 2
+horizontal_alignment = 1
+modulate = Color(1, 0.9, 0.4, 1)
+
+[node name="Crosshair" type="Control" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -50.0
+offset_top = -50.0
+offset_right = 50.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_cr")
+
+[node name="MinimapRadar" type="Control" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -165.0
+offset_right = 160.0
+offset_bottom = -25.0
+grow_vertical = 0
+script = ExtResource("4_mm")
+
+[node name="DialogueBox" type="PanelContainer" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -320.0
+offset_top = -110.0
+offset_right = 320.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("5_db")
+
+[node name="VBox" type="VBoxContainer" parent="DialogueBox"]
+layout_mode = 2
+
+[node name="SpeakerLabel" type="Label" parent="DialogueBox/VBox"]
+layout_mode = 2
+modulate = Color(1, 0.72, 0.25, 1)
+text = "[VIC]"
+
+[node name="LineLabel" type="Label" parent="DialogueBox/VBox"]
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="TouchControls" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="OnFootTouch" type="Control" parent="TouchControls"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VirtualJoystick" type="Control" parent="TouchControls/OnFootTouch"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 180.0
+offset_top = -205.0
+offset_right = 350.0
+offset_bottom = -35.0
+grow_vertical = 0
+script = ExtResource("6_vj")
+
+[node name="BtnEnterVehicle" type="Control" parent="TouchControls/OnFootTouch"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -280.0
+offset_right = -210.0
+offset_bottom = -210.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("7_tb")
+action_name = &"interact"
+label_text = "BIN"
+
+[node name="ActionButtons" type="Control" parent="TouchControls/OnFootTouch"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -310.0
+offset_top = -210.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="BtnJump" type="Control" parent="TouchControls/OnFootTouch/ActionButtons"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 90.0
+offset_bottom = 86.0
+script = ExtResource("7_tb")
+action_name = &"jump"
+label_text = "ZIPLA"
+
+[node name="BtnSprint" type="Control" parent="TouchControls/OnFootTouch/ActionButtons"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 10.0
+offset_right = 180.0
+offset_bottom = 86.0
+script = ExtResource("7_tb")
+action_name = &"sprint"
+label_text = "DEPAR"
+toggle_mode = true
+
+[node name="BtnCover" type="Control" parent="TouchControls/OnFootTouch/ActionButtons"]
+layout_mode = 0
+offset_left = 190.0
+offset_top = 10.0
+offset_right = 270.0
+offset_bottom = 86.0
+script = ExtResource("7_tb")
+action_name = &"cover"
+label_text = "SIPER"
+
+[node name="BtnFire" type="Control" parent="TouchControls/OnFootTouch/ActionButtons"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 100.0
+offset_right = 90.0
+offset_bottom = 176.0
+script = ExtResource("7_tb")
+action_name = &"fire"
+label_text = "ATES"
+
+[node name="BtnAim" type="Control" parent="TouchControls/OnFootTouch/ActionButtons"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 100.0
+offset_right = 180.0
+offset_bottom = 176.0
+script = ExtResource("7_tb")
+action_name = &"aim"
+label_text = "NISAN"
+toggle_mode = true
+
+[node name="BtnSwap" type="Control" parent="TouchControls/OnFootTouch/ActionButtons"]
+layout_mode = 0
+offset_left = 190.0
+offset_top = 100.0
+offset_right = 270.0
+offset_bottom = 176.0
+script = ExtResource("7_tb")
+action_name = &"weapon_next"
+label_text = "SILAH"
+
+[node name="VehicleTouch" type="Control" parent="TouchControls"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BtnLeft" type="Control" parent="TouchControls/VehicleTouch"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 180.0
+offset_top = -120.0
+offset_right = 265.0
+offset_bottom = -35.0
+grow_vertical = 0
+script = ExtResource("7_tb")
+action_name = &"vehicle_steer_left"
+label_text = "<"
+
+[node name="BtnRight" type="Control" parent="TouchControls/VehicleTouch"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 280.0
+offset_top = -120.0
+offset_right = 365.0
+offset_bottom = -35.0
+grow_vertical = 0
+script = ExtResource("7_tb")
+action_name = &"vehicle_steer_right"
+label_text = ">"
+
+[node name="BtnGas" type="Control" parent="TouchControls/VehicleTouch"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_top = -120.0
+offset_right = -25.0
+offset_bottom = -35.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("7_tb")
+action_name = &"vehicle_gas"
+label_text = "GAZ"
+
+[node name="BtnBrake" type="Control" parent="TouchControls/VehicleTouch"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_top = -120.0
+offset_right = -125.0
+offset_bottom = -35.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("7_tb")
+action_name = &"vehicle_brake"
+label_text = "FREN"
+
+[node name="BtnHandbrake" type="Control" parent="TouchControls/VehicleTouch"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -310.0
+offset_top = -120.0
+offset_right = -225.0
+offset_bottom = -35.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("7_tb")
+action_name = &"handbrake"
+label_text = "EL FR"
+
+[node name="BtnExit" type="Control" parent="TouchControls/VehicleTouch"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_top = -220.0
+offset_right = -25.0
+offset_bottom = -140.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("7_tb")
+action_name = &"interact"
+label_text = "IN"
+
+[node name="BtnRadio" type="Control" parent="TouchControls/VehicleTouch"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_top = -220.0
+offset_right = -125.0
+offset_bottom = -140.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("7_tb")
+action_name = &"radio_next"
+label_text = "RADYO"

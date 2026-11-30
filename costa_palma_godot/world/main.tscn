@@ -1,0 +1,82 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://world/world_bootstrap.gd" id="1_wb"]
+[ext_resource type="Script" path="res://world/day_night_weather.gd" id="2_dn"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="3_pl"]
+[ext_resource type="PackedScene" path="res://ui/hud/touch_hud.tscn" id="4_th"]
+[ext_resource type="PackedScene" path="res://ui/menus/pause_map_menu.tscn" id="5_pm"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.14, 0.2, 0.35, 1)
+sky_horizon_color = Color(0.85, 0.48, 0.32, 1)
+
+[sub_resource type="Sky" id="Sky_noir"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_noir"]
+background_mode = 2
+sky = SubResource("Sky_noir")
+tonemap_mode = 3
+glow_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sea"]
+albedo_color = Color(0.06, 0.22, 0.35, 0.88)
+roughness = 0.15
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_sea"]
+material = SubResource("StandardMaterial3D_sea")
+size = Vector2(2200, 2200)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bridge"]
+size = Vector3(65, 1, 14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bridge"]
+size = Vector3(65, 1, 14)
+
+[node name="MainWorld" type="Node3D"]
+script = ExtResource("1_wb")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 25, 0)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_noir")
+
+[node name="DayNightWeather" type="Node" parent="."]
+script = ExtResource("2_dn")
+sun_light = NodePath("../DirectionalLight3D")
+world_env = NodePath("../WorldEnvironment")
+
+[node name="OceanWater" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
+mesh = SubResource("PlaneMesh_sea")
+
+[node name="BridgesRoot" type="Node3D" parent="."]
+
+[node name="Bridge_West" type="StaticBody3D" parent="BridgesRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -155, -0.3, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BridgesRoot/Bridge_West"]
+shape = SubResource("BoxShape3D_bridge")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="BridgesRoot/Bridge_West"]
+mesh = SubResource("BoxMesh_bridge")
+
+[node name="Bridge_East" type="StaticBody3D" parent="BridgesRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155, -0.3, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BridgesRoot/Bridge_East"]
+shape = SubResource("BoxShape3D_bridge")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="BridgesRoot/Bridge_East"]
+mesh = SubResource("BoxMesh_bridge")
+
+[node name="ChunksRoot" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("3_pl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+
+[node name="TouchHUD" parent="." instance=ExtResource("4_th")]
+
+[node name="PauseMapMenu" parent="." instance=ExtResource("5_pm")]

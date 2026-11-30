@@ -1,0 +1,104 @@
+name: Costa Palma Build & Export (Windows + Android)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+jobs:
+  export-windows:
+    name: Windows Desktop (.exe)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu Cek (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Godot 4.3 Kurulumu (Export Templates Dahil)
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: "4.3.0"
+          use-dotnet: false
+          include-templates: true
+
+      - name: Kaynaklari Ice Aktar (Headless Import)
+        run: |
+          mkdir -p build/windows
+          godot --headless --import --quit || true
+
+      - name: Windows Release Export
+        run: godot --headless --export-release "Windows Desktop" build/windows/CostaPalma_SonCikis.exe
+
+      - name: Windows Paketini Yukle (Artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: CostaPalma-Windows-x64
+          path: build/windows/
+
+  export-android:
+    name: Android (.apk)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu Cek (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Java 17 Kurulumu
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK Kurulumu
+        uses: android-actions/setup-android@v3
+
+      - name: Godot 4.3 Kurulumu (Export Templates Dahil)
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: "4.3.0"
+          use-dotnet: false
+          include-templates: true
+
+      - name: Android Debug Keystore Olustur ve Godot Editor Ayarla
+        run: |
+          mkdir -p ~/.config/godot build/android
+          keytool -genkey -v -keystore ~/.config/godot/debug.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
+          printf '%s\n' \
+            '[gd_resource type="EditorSettings" format=3]' \
+            '[resource]' \
+            "export/android/android_sdk_path = \"${ANDROID_HOME}\"" \
+            "export/android/debug_keystore = \"${HOME}/.config/godot/debug.keystore\"" \
+            'export/android/debug_keystore_user = "androiddebugkey"' \
+            'export/android/debug_keystore_pass = "android"' \
+            > ~/.config/godot/editor_settings-4.3.tres
+
+      - name: Kaynaklari Ice Aktar (Headless Import)
+        run: godot --headless --import --quit || true
+
+      - name: Android Debug APK Export
+        run: godot --headless --export-debug "Android" build/android/CostaPalma_SonCikis.apk
+
+      - name: Android APK Yukle (Artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: CostaPalma-Android-arm64
+          path: build/android/
+
+  github-release:
+    name: GitHub Release Olustur
+    needs: [ export-windows, export-android ]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Tum Artifactlari Indir
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Release Yayinla
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/CostaPalma-Windows-x64/*
+            artifacts/CostaPalma-Android-arm64/*

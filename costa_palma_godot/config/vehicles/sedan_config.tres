@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VehicleConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/resources/vehicle_config.gd" id="1_vc"]
+
+[resource]
+script = ExtResource("1_vc")
+vehicle_name = "Moretti Coupe 86"
+vehicle_type = 0
+max_speed_kmh = 165.0
+reverse_speed_kmh = 48.0
+engine_force = 5200.0
+brake_force = 7000.0
+max_steer_deg = 32.0
+steer_speed = 6.5
+suspension_rest_dist = 0.52
+spring_stiffness = 28000.0
+spring_damping = 3400.0
+front_lateral_grip = 0.88
+rear_lateral_grip = 0.84
+handbrake_rear_grip = 0.16
+downforce = 140.0
+max_health = 100.0
+min_impact_speed = 6.5
+impact_damage_multiplier = 2.4

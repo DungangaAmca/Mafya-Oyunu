@@ -1,0 +1,36 @@
+keys,tr,en
+M01_TITLE,Son Temizlik,Last Sweep
+M01_DLG_01,"Bagajdakinden kurtul Mateo. Kimse görmeden hurdalık iskelesine sür.","Get rid of what's in the trunk, Mateo. Drive to the scrapyard pier unseen."
+M01_STEP_01,Motel arkasındaki araca bin,Get in the car behind the motel
+M01_STEP_02,Aracı terk edilmiş iskeleye sür,Drive the car to the abandoned pier
+M01_STEP_03,İskeledeki serserileri etkisiz hale getir,Take out the thugs at the pier
+M01_STEP_04,Motel odana (Safehouse) dön,Return to your motel room (Safehouse)
+M02_TITLE,Eski Borçlar,Old Debts
+M02_DLG_01,"Üç dükkan bu ay payını unuttu. Git ve nazikçe hatırlat.","Three shops forgot their cut this month. Go remind them nicely."
+M02_STEP_01,Cafe Sol'dan tahsilat yap,Collect from Cafe Sol
+M02_STEP_02,Bar Neon'dan tahsilat yap,Collect from Bar Neon
+M02_STEP_03,Son dükkanın korumalarını temizle,Clear the guards at the last shop
+M03_TITLE,Kızıl Şafak,Crimson Dawn
+M03_DLG_01,"Paslı demirle gezme. Armería León'a uğra ve mermi al.","Don't walk around with rusty iron. Hit Armería León for ammo."
+M03_STEP_01,Silah dükkanı Armería León'a git,Go to Armería León gun shop
+M03_STEP_02,Pusu kuran Cruz gözcülerini indir,Eliminate the ambushing Cruz scouts
+M03_STEP_03,Polis takibinden kurtul,Lose the police heat
+CUTSCENE_FINAL_DANTE_01,"Yirmi yıl gölgede yaşadın Mateo. Şimdi ışıklar altında öleceksin.","Twenty years in the shadows, Mateo. Now you die under the lights."
+CUTSCENE_FINAL_MATEO_01,"İşini bitir Dante. O teknede kim var bilmiyorsun. Asla da bilemeyeceksin.","Finish it, Dante. You don't know who's on that boat. And you never will."
+CUTSCENE_FINAL_MATEO_02,"Özür dilerim Lucia... Babana söz vermiştin, iyi bir adam olacaktı.","I'm sorry, Lucia... You made your old man promise he'd be a good man."
+CUTSCENE_EPILOGUE_TITLE,"LUCIA VE ELENA GÜVENDE — MATEO'NUN FEDAKARLIĞI BOŞA GİTMEDİ.","LUCIA AND ELENA ARE SAFE — MATEO'S SACRIFICE WAS NOT IN VAIN."
+UI_MISSION_COMPLETE,GÖREV TAMAMLANDI,MISSION COMPLETE
+UI_MISSION_FAILED,GÖREV BAŞARISIZ,MISSION FAILED
+UI_SAVED,Oyun Kaydedildi,Game Saved
+UI_LOADED,Kayıt Yüklendi,Save Loaded
+UI_PAUSE_TITLE,COSTA PALMA - MENÜ,COSTA PALMA - MENU
+UI_RESUME,Devam Et,Resume
+UI_SAVE,Kaydet,Save Game
+UI_LOAD,Yükle,Load Game
+UI_LANG_SWITCH,Dil: Türkçe / English,Language: Türkçe / English
+UI_QUALITY,Grafik Kalitesi,Graphics Quality
+UI_TOUCH_TOGGLE,Dokunmatik Kontroller,Touch Controls
+SIDE_TAXI_START,Yolcuyu işaretli bölgeye bırak!,Drop the passenger at the marked zone!
+SIDE_RACE_START,Tüm kontrol noktalarından geç!,Pass through all race checkpoints!
+SHOP_BOUGHT,Satın alım başarılı!,Purchase successful!
+SHOP_NO_MONEY,Yetersiz bakiye!,Not enough cash!

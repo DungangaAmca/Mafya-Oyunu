@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/resources/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+weapon_id = &"shotgun_12g"
+display_name = "12G Pompali"
+weapon_type = 1
+damage = 16.0
+fire_rate_rps = 1.2
+is_automatic = false
+pellets_per_shot = 7
+effective_range = 28.0
+clip_size = 6
+max_reserve_ammo = 36
+reload_time = 2.1
+base_spread_deg = 5.5
+max_spread_deg = 8.5
+spread_per_shot_deg = 1.2
+recoil_pitch_deg = 4.2
+recoil_yaw_deg = 1.2

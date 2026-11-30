@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="PlayerConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/resources/player_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+walk_speed = 4.2
+sprint_speed = 7.6
+cover_move_speed = 2.6
+ground_acceleration = 12.0
+ground_deceleration = 15.0
+air_acceleration = 4.0
+rotation_speed = 10.0
+jump_velocity = 5.2
+gravity_multiplier = 1.4
+max_stamina = 100.0
+sprint_stamina_cost = 18.0
+stamina_regen_rate = 14.0
+stamina_regen_delay = 1.1
+cover_detect_distance = 1.15
+cover_wall_offset = 0.52
+cover_ray_height = 0.9
+cover_collision_mask = 1
+melee_combo_window = 0.7
+melee_attack_duration = 0.32
+melee_lunge_speed = 3.6
+melee_stamina_cost = 10.0
+mouse_sensitivity = 0.0028
+gamepad_look_sensitivity = 2.6
+touch_look_sensitivity = 0.0055
+min_pitch_deg = -45.0
+max_pitch_deg = 60.0
+default_arm_length = 3.5
+cover_arm_length = 3.0
+shoulder_offset_x = 0.52
+camera_smooth_speed = 14.0
+base_fov = 72.0
+sprint_fov = 80.0

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/resources/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+weapon_id = &"rifle_car86"
+display_name = "CAR-86 Tufek"
+weapon_type = 3
+damage = 31.0
+fire_rate_rps = 8.0
+is_automatic = true
+pellets_per_shot = 1
+effective_range = 95.0
+clip_size = 30
+max_reserve_ammo = 150
+reload_time = 1.9
+base_spread_deg = 0.8
+max_spread_deg = 6.0
+spread_per_shot_deg = 0.5
+recoil_pitch_deg = 1.4
+recoil_yaw_deg = 0.55
