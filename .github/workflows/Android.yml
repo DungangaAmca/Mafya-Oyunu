@@ -1,0 +1,245 @@
+
+name: Costa Palma Android APK Build
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-android:
+    name: Android APK (ARM64)
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # 1. GitHub deposunu indir
+      - name: Depoyu Cek
+        uses: actions/checkout@v4
+
+      # 2. Java 17 kur
+      - name: Java 17 Kurulumu
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # 3. Android SDK kur
+      - name: Android SDK Kurulumu
+        uses: android-actions/setup-android@v3
+
+      # 4. Android SDK paketlerini yukle
+      - name: Android SDK Paketlerini Yukle
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses
+
+          sdkmanager --install \
+            "platform-tools" \
+            "build-tools;34.0.0" \
+            "platforms;android-34" \
+            "cmdline-tools;latest" \
+            "cmake;3.10.2.4988404" \
+            "ndk;23.2.8568313"
+
+      # 5. Godot 4.3 kur ve export template yukle
+      - name: Godot 4.3 Kurulumu
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: "4.3.0"
+          use-dotnet: false
+          include-templates: true
+
+      # 6. Proje klasorunu bul
+      - name: Proje Klasorunu Bul
+        shell: bash
+        run: |
+          if [ -f "$GITHUB_WORKSPACE/project.godot" ]; then
+            PROJECT_DIR="$GITHUB_WORKSPACE"
+          else
+            mapfile -t PROJECT_FILES < <(
+              find "$GITHUB_WORKSPACE" \
+                -type f \
+                -name "project.godot" \
+                -not -path "*/.git/*" \
+                -not -path "*/.godot/*"
+            )
+
+            if [ "${#PROJECT_FILES[@]}" -ne 1 ]; then
+              echo "HATA: Tek bir project.godot bulunamadi."
+              printf '%s\n' "${PROJECT_FILES[@]}"
+              exit 1
+            fi
+
+            PROJECT_DIR="$(dirname "${PROJECT_FILES[0]}")"
+          fi
+
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+          echo "Bulunan proje: $PROJECT_DIR"
+          godot --version
+
+      # 7. Proje klasorunu hazirla
+      - name: Proje Dosyalarini Hazirla
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+
+          chmod -R u+rwX .
+
+          rm -rf .godot
+
+          mkdir -p .godot
+          mkdir -p build/android
+
+      # 8. Android Debug Keystore olustur
+      - name: Android Debug Keystore Olustur
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.config/godot"
+
+          keytool -genkeypair \
+            -v \
+            -keystore "$HOME/.config/godot/debug.keystore" \
+            -alias androiddebugkey \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass android \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      # 9. Godot Android Editor Settings ayarla
+      - name: Godot Android Ayarlarini Yapilandir
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.config/godot"
+
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "$HOME/.config/godot/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+      # 10. Android Export Preset olustur
+      - name: Android Export Preset Olustur
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+
+          python3 <<'PY'
+          import os
+          import re
+
+          path = "export_presets.cfg"
+
+          if os.path.exists(path):
+              with open(path, "r", encoding="utf-8") as f:
+                  content = f.read()
+          else:
+              content = ""
+
+          if re.search(r'(?m)^name="Android"$', content):
+              print("Android preset zaten mevcut. Korunuyor.")
+          else:
+              indexes = [
+                  int(x) for x in
+                  re.findall(r'(?m)^\[preset\.(\d+)\]', content)
+              ]
+
+              index = max(indexes, default=-1) + 1
+
+              preset = f'''
+
+          [preset.{index}]
+
+          name="Android"
+          platform="Android"
+          runnable=true
+          advanced_options=false
+          dedicated_server=false
+          custom_features=""
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_path="build/android/CostaPalma_SonCikis.apk"
+          patches=PackedStringArray()
+          encryption_include_filters=""
+          encryption_exclude_filters=""
+          seed=0
+          encrypt_pck=false
+          encrypt_directory=false
+          script_export_mode=2
+
+          [preset.{index}.options]
+
+          custom_template/debug=""
+          custom_template/release=""
+          gradle_build/use_gradle_build=false
+          architectures/armeabi-v7a=false
+          architectures/arm64-v8a=true
+          architectures/x86=false
+          architectures/x86_64=false
+          version/code=1
+          version/name="1.0"
+          package/unique_name="com.costapalma.soncikis"
+          package/name="Costa Palma"
+          package/signed=true
+          '''
+
+              with open(path, "a", encoding="utf-8") as f:
+                  f.write(preset)
+
+              print(f"Android preset {index} olusturuldu.")
+
+          PY
+
+      # 11. Godot kaynaklarini ice aktar
+      - name: Godot Kaynaklarini Ice Aktar
+        shell: bash
+        run: |
+          godot --headless \
+            --editor \
+            --path "$PROJECT_DIR" \
+            --import \
+            --quit
+
+          echo "Godot import tamamlandi."
+
+      # 12. Android APK derle
+      - name: Android Debug APK Export
+        shell: bash
+        run: |
+          godot --headless \
+            --path "$PROJECT_DIR" \
+            --export-debug \
+            "Android" \
+            "$PROJECT_DIR/build/android/CostaPalma_SonCikis.apk"
+
+          test -s "$PROJECT_DIR/build/android/CostaPalma_SonCikis.apk"
+
+          echo "APK basariyla olusturuldu."
+
+          ls -lah "$PROJECT_DIR/build/android/"
+
+      # 13. APK dosyasini GitHub Artifacts bolumune yukle
+      - name: Android APK Yukle (Artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: CostaPalma-Android-APK
+          path: ${{ env.PROJECT_DIR }}/build/android/*.apk
+          if-no-files-found: error
+          retention-days: 30
